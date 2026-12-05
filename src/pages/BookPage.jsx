@@ -1,8 +1,9 @@
 import { useSearchParams } from 'react-router-dom';
-import { CheckCircle2, Phone, ShieldCheck } from 'lucide-react';
+import { CheckCircle2, Instagram, MessageCircle, Phone } from 'lucide-react';
 import PageHead from '../components/PageHead';
 import BookingForm from '../components/BookingForm';
 import { useContent } from '../context/ContentContext';
+import { buildGeneralWhatsAppUrl } from '../lib/whatsapp';
 
 export default function BookPage() {
   const [searchParams] = useSearchParams();
@@ -13,21 +14,20 @@ export default function BookPage() {
   return (
     <>
       <PageHead
-        title="Book Catering Enquiry"
-        description="Submit your wedding, reception, corporate, or private event catering enquiry to Shree Rajasthan Caterers."
+        title="Plan Your Event — Catering Enquiry"
+        description="Submit your wedding, reception, corporate, or private party catering enquiry to Shree Rajasthan Caterers."
       />
 
-      <section className="royal-jaali-bg bg-forest-deep pt-32 pb-16 text-ivory">
+      <section className="jaali-hairline bg-forest pt-32 pb-16 text-ivory">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <span className="text-xs font-semibold uppercase tracking-[0.22em] text-gold-light">
-            Event Enquiry &amp; Custom Quotation
+          <span className="text-xs font-semibold uppercase tracking-[0.24em] text-gold-light">
+            PLAN YOUR CELEBRATION
           </span>
           <h1 className="mt-3 font-serif text-4xl font-semibold sm:text-5xl">
-            Plan Your Catering Event
+            Let&apos;s Plan Something <span className="text-gold">Extraordinary.</span>
           </h1>
-          <p className="mt-4 max-w-2xl text-base text-ivory/80 sm:text-lg">
-            Complete the enquiry form below. Once saved, you will receive a unique enquiry ID and
-            an instant WhatsApp option to share your brief directly with {businessInfo.contact_person}.
+          <p className="mt-4 max-w-2xl text-base text-ivory/85 sm:text-lg">
+            Complete the enquiry form below or connect directly on WhatsApp ({businessInfo.phone}).
           </p>
         </div>
       </section>
@@ -35,41 +35,48 @@ export default function BookPage() {
       <section className="bg-ivory py-16">
         <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
           <div className="space-y-5 lg:col-span-4">
-            <div className="rounded-2xl border border-beige-deep bg-beige/55 p-6">
-              <h2 className="font-serif text-2xl font-semibold text-charcoal">How It Works</h2>
+            <div className="rounded-sm border border-beige-deep bg-beige/60 p-6">
+              <h2 className="font-serif text-2xl font-medium text-charcoal">Enquiry Process</h2>
+              <div className="my-3 h-px w-10 bg-gold" />
               <ul className="mt-4 space-y-3 text-sm text-muted">
                 <li className="flex items-start gap-2.5">
                   <CheckCircle2 size={17} className="mt-0.5 shrink-0 text-forest" />
-                  <span>Submit your event date, estimated guests, and dietary preference.</span>
+                  <span>Share your event type, date, guest count, and location.</span>
                 </li>
                 <li className="flex items-start gap-2.5">
                   <CheckCircle2 size={17} className="mt-0.5 shrink-0 text-forest" />
-                  <span>Receive a unique enquiry reference ID saved in our booking desk.</span>
+                  <span>We receive your brief with your preferences and dietary needs.</span>
                 </li>
                 <li className="flex items-start gap-2.5">
                   <CheckCircle2 size={17} className="mt-0.5 shrink-0 text-forest" />
-                  <span>Optional one-tap WhatsApp summary directly to {businessInfo.phone}.</span>
+                  <span>Direct WhatsApp option pre-fills all submitted details automatically.</span>
                 </li>
               </ul>
             </div>
 
-            <div className="rounded-2xl border border-beige-deep bg-white p-6">
-              <div className="flex items-center gap-2.5 text-forest">
-                <ShieldCheck size={18} />
-                <span className="text-xs font-semibold uppercase tracking-[0.16em]">
-                  Direct Support
-                </span>
-              </div>
-              <p className="mt-2 text-sm text-muted">
-                Prefer speaking directly? Call {businessInfo.contact_person} on{' '}
-                <a
-                  href={`tel:${businessInfo.phone.replace(/\s+/g, '')}`}
-                  className="inline-flex items-center gap-1 font-semibold text-charcoal hover:text-forest"
-                >
-                  <Phone size={13} /> {businessInfo.phone}
-                </a>
-                .
-              </p>
+            <div className="space-y-3 rounded-sm border border-beige-deep bg-white p-6">
+              <a
+                href={`tel:${businessInfo.phone.replace(/\s+/g, '')}`}
+                className="flex items-center gap-2.5 text-sm font-medium text-charcoal hover:text-forest"
+              >
+                <Phone size={16} className="text-gold-dark" /> {businessInfo.phone}
+              </a>
+              <a
+                href={buildGeneralWhatsAppUrl()}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2.5 text-sm font-medium text-forest hover:underline"
+              >
+                <MessageCircle size={16} className="text-gold-dark" /> WhatsApp Enquiry
+              </a>
+              <a
+                href={businessInfo.instagram_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2.5 text-sm font-medium text-charcoal hover:text-forest"
+              >
+                <Instagram size={16} className="text-gold-dark" /> @chef_shravankumar
+              </a>
             </div>
           </div>
 

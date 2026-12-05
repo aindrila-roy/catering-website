@@ -115,8 +115,8 @@ export default function AdminDashboardPage() {
 
   const [bizForm, setBizForm] = useState({
     business_name: 'Shree Rajasthan Caterers',
-    tagline: 'Authentic Taste • VVIP Service',
-    contact_person: 'Vaishnav Shubham',
+    tagline: 'Authentic Taste · VVIP Service',
+    contact_person: '',
     phone: '+91 87339 19893',
     whatsapp_number: '+918733919893',
     instagram_url: 'https://www.instagram.com/chef_shravankumar/',

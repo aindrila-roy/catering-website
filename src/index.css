@@ -1,18 +1,18 @@
 @import "tailwindcss";
 
 @theme {
-  --color-forest: #123124;
-  --color-forest-deep: #0b2017;
-  --color-forest-soft: #1a4433;
-  --color-gold: #c59b38;
-  --color-gold-light: #e2c574;
-  --color-gold-dark: #9c761f;
-  --color-ivory: #faf6ee;
-  --color-beige: #efe8da;
-  --color-beige-deep: #e2d7c2;
-  --color-charcoal: #161513;
-  --color-charcoal-soft: #262320;
-  --color-muted: #645c51;
+  --color-forest: #253b2d;
+  --color-forest-deep: #1b2c21;
+  --color-forest-soft: #314d3b;
+  --color-gold: #c79a45;
+  --color-gold-light: #dfbc74;
+  --color-gold-dark: #9e772c;
+  --color-ivory: #f8f5ee;
+  --color-beige: #e8dfd1;
+  --color-beige-deep: #d9cebc;
+  --color-charcoal: #211b16;
+  --color-charcoal-soft: #2e2620;
+  --color-muted: #5f554b;
 
   --font-serif: "Playfair Display", Georgia, serif;
   --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
@@ -31,29 +31,44 @@
     line-height: 1.65;
   }
 
-  h1, h2, h3, h4, .font-display {
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-display {
     font-family: var(--font-serif);
   }
 }
 
-/* Subtle royal lattice texture for dark forest/charcoal sections */
-.royal-jaali-bg {
-  background-image: radial-gradient(rgba(197, 155, 56, 0.08) 1px, transparent 1px);
-  background-size: 24px 24px;
+/* Subtle Rajasthani architectural arch / jaali border accent */
+.jaali-hairline {
+  background-image: radial-gradient(rgba(199, 154, 69, 0.14) 1px, transparent 1px);
+  background-size: 22px 22px;
 }
 
-/* Smooth fade-in utility */
-@keyframes fadeUp {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
+@keyframes subtleHeroZoom {
+  0% {
+    transform: scale(1);
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+  100% {
+    transform: scale(1.06);
   }
 }
 
-.animate-fade-up {
-  animation: fadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+.hero-ken-burns {
+  animation: subtleHeroZoom 18s ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .hero-ken-burns,
+  .reveal-block {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
 }

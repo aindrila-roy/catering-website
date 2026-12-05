@@ -3,17 +3,18 @@ const ALLOWED_ENQUIRY_STATUSES = ['new', 'pending', 'confirmed', 'cancelled'];
 const ALLOWED_MENU_CATEGORIES = [
   'Vegetarian',
   'Non-Vegetarian',
-  'Rajasthani Special',
+  'Rajasthani Specialities',
   'Starters',
   'Main Course',
   'Desserts',
   'Beverages',
 ];
 const ALLOWED_GALLERY_CATEGORIES = [
-  'Food Gallery',
-  'Wedding Buffet',
-  'Catering Arrangements',
-  'Event Photography',
+  'Weddings',
+  'Food Presentation',
+  'Buffet Setups',
+  'Private Events',
+  'Corporate Events',
 ];
 
 function cleanStr(val, maxLen = 500) {
@@ -32,8 +33,15 @@ export function normalizePhone(phone) {
   return { formatted: trimmed, digits };
 }
 
+export function isValidIndianMobile(digits) {
+  // 10-digit Indian mobile (starts with 6-9), or with leading 0, or 91 country code
+  if (/^[6-9]\d{9}$/.test(digits)) return true;
+  if (/^0[6-9]\d{9}$/.test(digits)) return true;
+  if (/^91[6-9]\d{9}$/.test(digits)) return true;
+  return false;
+}
+
 export function validateEnquiryPayload(body = {}) {
-  // Honeypot spam check
   if (body.website && String(body.website).trim().length > 0) {
     return { isSpam: true, errors: { form: 'Spam detected.' } };
   }
@@ -55,8 +63,8 @@ export function validateEnquiryPayload(body = {}) {
     errors.customerName = 'Please enter your full name (at least 2 characters).';
   }
 
-  if (phoneDigits.length < 10 || phoneDigits.length > 15) {
-    errors.phone = 'Please enter a valid 10 to 15 digit phone or WhatsApp number.';
+  if (!isValidIndianMobile(phoneDigits)) {
+    errors.phone = 'Please enter a valid 10-digit Indian mobile number (e.g. +91 98XXX XXXXX).';
   }
 
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -84,15 +92,15 @@ export function validateEnquiryPayload(body = {}) {
   }
 
   if (!Number.isInteger(guestCountRaw) || guestCountRaw < 1 || guestCountRaw > 50000) {
-    errors.guestCount = 'Please enter an estimated guest count between 1 and 50,000.';
+    errors.guestCount = 'Please enter an estimated number of guests between 1 and 50,000.';
   }
 
   if (eventLocation.length < 2) {
-    errors.eventLocation = 'Please enter the event city or venue location.';
+    errors.eventLocation = 'Please enter the event location or city.';
   }
 
-  if (!ALLOWED_DIET_PREFS.includes(dietPreference)) {
-    errors.dietPreference = 'Please choose Pure Vegetarian, Non-Vegetarian, or Both Veg & Non-Veg.';
+  if (dietPreference && !ALLOWED_DIET_PREFS.includes(dietPreference)) {
+    errors.dietPreference = 'Invalid food preference selection.';
   }
 
   if (Object.keys(errors).length > 0) {
@@ -110,7 +118,7 @@ export function validateEnquiryPayload(body = {}) {
       event_date: eventDate,
       guest_count: guestCountRaw,
       event_location: eventLocation,
-      diet_preference: dietPreference,
+      diet_preference: dietPreference || null,
       budget_range: budgetRange || null,
       additional_requirements: additionalRequirements || null,
       package_interest: packageInterest || null,
@@ -140,6 +148,7 @@ export function validateMenuItem(body = {}) {
   const dietaryType = cleanStr(body.dietaryType || body.dietary_type || 'Veg', 20);
   const imageUrl = cleanStr(body.imageUrl || body.image_url || '', 500);
   const isFeatured = Boolean(body.isFeatured ?? body.is_featured);
+  const isSample = body.isSample !== undefined ? Boolean(body.isSample) : Boolean(body.is_sample);
   const sortOrder = Number.isFinite(Number(body.sortOrder ?? body.sort_order))
     ? Number(body.sortOrder ?? body.sort_order)
     : 0;
@@ -162,6 +171,7 @@ export function validateMenuItem(body = {}) {
       dietary_type: dietaryType,
       image_url: imageUrl || null,
       is_featured: isFeatured,
+      is_sample: isSample,
       sort_order: sortOrder,
     },
   };
@@ -196,7 +206,10 @@ export function validateGalleryItem(body = {}) {
 
 export function validateServiceItem(body = {}) {
   const title = cleanStr(body.title, 120);
-  const slugInput = cleanStr(body.slug || title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, ''), 120);
+  const slugInput = cleanStr(
+    body.slug || title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, ''),
+    120
+  );
   const subtitle = cleanStr(body.subtitle, 160);
   const description = cleanMultiline(body.description, 800);
   const imageUrl = cleanStr(body.imageUrl || body.image_url || '/images/event-buffet.jpg', 500);
@@ -255,14 +268,14 @@ export function validatePackageItem(body = {}) {
 }
 
 export function validateBusinessInfo(body = {}) {
-  const contactPerson = cleanStr(body.contactPerson || body.contact_person || 'Vaishnav Shubham', 120);
+  const contactPerson = cleanStr(body.contactPerson ?? body.contact_person ?? '', 120);
   const phone = cleanStr(body.phone || '+91 87339 19893', 30);
   const whatsappNumber = cleanStr(body.whatsappNumber || body.whatsapp_number || '+918733919893', 30);
   const instagramUrl = cleanStr(
     body.instagramUrl || body.instagram_url || 'https://www.instagram.com/chef_shravankumar/',
     300
   );
-  const tagline = cleanStr(body.tagline || 'Authentic Taste • VVIP Service', 160);
+  const tagline = cleanStr(body.tagline || 'Authentic Taste · VVIP Service', 160);
   const verifiedAddress = cleanMultiline(body.verifiedAddress ?? body.verified_address ?? '', 400);
   const googleMapsEmbedUrl = cleanStr(
     body.googleMapsEmbedUrl ?? body.google_maps_embed_url ?? '',
@@ -280,7 +293,7 @@ export function validateBusinessInfo(body = {}) {
       id: 1,
       business_name: 'Shree Rajasthan Caterers',
       tagline,
-      contact_person: contactPerson,
+      contact_person: contactPerson || null,
       phone,
       whatsapp_number: whatsappNumber,
       instagram_url: instagramUrl,

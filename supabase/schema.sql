@@ -3,7 +3,6 @@
 
 create extension if not exists pgcrypto;
 
--- Helper function for automatic updated_at timestamps
 create or replace function public.set_updated_at()
 returns trigger
 language plpgsql
@@ -14,7 +13,7 @@ begin
 end;
 $$;
 
--- 1. Admin Users (links Supabase Auth users to admin access)
+-- 1. Admin Users
 create table if not exists public.admin_users (
   user_id uuid primary key references auth.users(id) on delete cascade,
   email text not null unique,
@@ -22,7 +21,6 @@ create table if not exists public.admin_users (
   created_at timestamptz not null default now()
 );
 
--- Helper to check whether the current authenticated user is an admin
 create or replace function public.is_admin()
 returns boolean
 language sql
@@ -37,12 +35,12 @@ as $$
   );
 $$;
 
--- 2. Business Info (single-row configuration managed from Admin)
+-- 2. Business Info (verified fields only; optional fields remain null until confirmed)
 create table if not exists public.business_info (
   id integer primary key default 1 check (id = 1),
   business_name text not null default 'Shree Rajasthan Caterers',
-  tagline text not null default 'Authentic Taste • VVIP Service',
-  contact_person text not null default 'Vaishnav Shubham',
+  tagline text not null default 'Authentic Taste · VVIP Service',
+  contact_person text,
   phone text not null default '+91 87339 19893',
   whatsapp_number text not null default '+918733919893',
   instagram_url text not null default 'https://www.instagram.com/chef_shravankumar/',
@@ -88,7 +86,7 @@ create table if not exists public.menu_items (
     category in (
       'Vegetarian',
       'Non-Vegetarian',
-      'Rajasthani Special',
+      'Rajasthani Specialities',
       'Starters',
       'Main Course',
       'Desserts',
@@ -98,6 +96,7 @@ create table if not exists public.menu_items (
   dietary_type text not null default 'Veg' check (dietary_type in ('Veg', 'Non-Veg')),
   image_url text,
   is_featured boolean not null default false,
+  is_sample boolean not null default true,
   sort_order integer not null default 0,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
@@ -116,7 +115,13 @@ create table if not exists public.gallery_images (
   title text not null,
   caption text not null default '',
   category text not null check (
-    category in ('Food Gallery', 'Wedding Buffet', 'Catering Arrangements', 'Event Photography')
+    category in (
+      'Weddings',
+      'Food Presentation',
+      'Buffet Setups',
+      'Private Events',
+      'Corporate Events'
+    )
   ),
   image_url text not null,
   sort_order integer not null default 0,
@@ -125,7 +130,7 @@ create table if not exists public.gallery_images (
 
 create index if not exists idx_gallery_category on public.gallery_images(category, sort_order);
 
--- 6. Packages (customisable tiers without fabricated prices)
+-- 6. Packages (customisable formats without fabricated prices)
 create table if not exists public.packages (
   id uuid primary key default gen_random_uuid(),
   name text not null,
@@ -143,7 +148,7 @@ create trigger trg_packages_updated_at
   before update on public.packages
   for each row execute function public.set_updated_at();
 
--- 7. Enquiries / Bookings
+-- 7. Enquiries
 create table if not exists public.enquiries (
   id uuid primary key default gen_random_uuid(),
   enquiry_code text not null unique,
@@ -154,8 +159,8 @@ create table if not exists public.enquiries (
   event_date date not null,
   guest_count integer not null check (guest_count >= 1 and guest_count <= 50000),
   event_location text not null,
-  diet_preference text not null check (
-    diet_preference in ('Pure Vegetarian', 'Non-Vegetarian', 'Both Veg & Non-Veg')
+  diet_preference text check (
+    diet_preference is null or diet_preference in ('Pure Vegetarian', 'Non-Vegetarian', 'Both Veg & Non-Veg')
   ),
   budget_range text,
   additional_requirements text,
@@ -185,14 +190,12 @@ alter table public.gallery_images enable row level security;
 alter table public.packages enable row level security;
 alter table public.enquiries enable row level security;
 
--- admin_users: authenticated users can inspect only their own row
 drop policy if exists "admin_users_select_self" on public.admin_users;
 create policy "admin_users_select_self"
   on public.admin_users for select
   to authenticated
   using (user_id = auth.uid());
 
--- Public read access for catalog & business info; admin write access
 drop policy if exists "business_info_public_read" on public.business_info;
 create policy "business_info_public_read"
   on public.business_info for select
@@ -258,7 +261,6 @@ create policy "packages_admin_write"
   using (public.is_admin())
   with check (public.is_admin());
 
--- Enquiries: public can insert new enquiries (status must remain 'new'), only admins can read/update/delete
 drop policy if exists "enquiries_public_insert" on public.enquiries;
 create policy "enquiries_public_insert"
   on public.enquiries for insert

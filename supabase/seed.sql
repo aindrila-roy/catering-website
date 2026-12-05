@@ -1,5 +1,5 @@
 -- Shree Rajasthan Caterers — Initial Seed Data
--- Safe to re-run (uses upsert/conditional inserts).
+-- Uses verified brand identity only; sample menu items are marked is_sample = true for owner customisation.
 
 insert into public.business_info (
   id,
@@ -18,16 +18,16 @@ insert into public.business_info (
 values (
   1,
   'Shree Rajasthan Caterers',
-  'Authentic Taste • VVIP Service',
-  'Vaishnav Shubham',
+  'Authentic Taste · VVIP Service',
+  null,
   '+91 87339 19893',
   '+918733919893',
   'https://www.instagram.com/chef_shravankumar/',
   '1972',
   null,
   null,
-  'Serving delicious memories since 1972, Shree Rajasthan Caterers blends traditional Rajasthani and Indian culinary heritage with attentive VVIP hospitality for weddings, family milestones, and executive gatherings.',
-  'Chef Shravan Kumar (@chef_shravankumar) represents the culinary craft behind Shree Rajasthan Caterers, curating custom menus that honor authentic Indian flavors and refined presentation.'
+  'Serving with pride since 1972, Shree Rajasthan Caterers blends traditional Rajasthani culinary heritage with thoughtful presentation and warm VVIP hospitality for weddings, private celebrations, and corporate gatherings.',
+  'Follow @chef_shravankumar on Instagram to explore catering presentations, festive spreads, and royal event setups from Shree Rajasthan Caterers.'
 )
 on conflict (id) do nothing;
 
@@ -36,146 +36,109 @@ values
   (
     'wedding-catering',
     'Wedding Catering',
-    'Haldi • Mehendi • Sangeet • Wedding Feast',
-    'Bespoke multi-day wedding dining designed with royal Rajasthani warmth, live culinary stations, and dedicated VVIP hospitality.',
-    '["Custom Veg & Non-Veg Spreads", "Live Chaat & Tandoor Counters", "Royal Thali & Buffet Service", "Dedicated Event Supervisors"]'::jsonb,
+    '01 · Royal Weddings',
+    'Bespoke multi-day wedding dining crafted with authentic Rajasthani heritage, live culinary counters, and attentive VVIP hospitality.',
+    '["Custom Veg & Non-Veg Menus", "Live Culinary Stations", "Royal Thali & Buffet Styling", "Dedicated Hospitality Team"]'::jsonb,
     '/images/event-buffet.jpg',
     true,
     1
   ),
   (
-    'wedding-receptions',
-    'Wedding Receptions',
-    'Grand Evening Banquets & Gala Dinners',
-    'Refined reception buffets, curated welcome mocktails, and synchronized table service for memorable evening celebrations.',
-    '["Grand Buffet Styling", "Artisan Dessert Counters", "Welcome Drink Service", "White-Glove Hospitality"]'::jsonb,
+    'reception-catering',
+    'Reception Catering',
+    '02 · Grand Receptions',
+    'Refined reception banquets, curated welcome beverages, and seamless buffet flow designed for memorable evening celebrations.',
+    '["Elegant Buffet Presentation", "Artisan Dessert Displays", "Welcome Drink Service", "Attentive Guest Care"]'::jsonb,
     '/images/anniversary-standard.jpg',
     true,
     2
   ),
   (
-    'birthday-parties',
-    'Birthday Parties',
-    'Kids Milestones & Adult Soirees',
-    'Cheerful, crowd-pleasing menus featuring live snack bars, gourmet starters, and comforting main courses for every age group.',
-    '["Live Snack & Chaat Corners", "Kid-Friendly Favorites", "Customisable Courses", "Full Setup & Cleanup"]'::jsonb,
+    'private-parties',
+    'Private Parties',
+    '03 · Intimate Gatherings',
+    'Warm, thoughtfully paced catering for home celebrations, engagements, and family dinners tailored to your guest preferences.',
+    '["Tailored Home Menus", "Pure Veg & Custom Options", "Polished Table Service", "Clean Setup & Wrap-Up"]'::jsonb,
     '/images/family-celebration.jpg',
-    false,
+    true,
     3
   ),
   (
-    'anniversary-celebrations',
-    'Anniversary Celebrations',
-    'Silver • Golden • Family Dinners',
-    'Thoughtfully balanced menus crafted for multi-generational dining—pairing nostalgic family classics with contemporary favorites.',
-    '["All-Age Menu Balance", "Traditional Mithai Displays", "Flexible Spice Profiles", "Warm Table Attention"]'::jsonb,
+    'birthday-anniversary-events',
+    'Birthday & Anniversary Events',
+    '04 · Milestone Moments',
+    'Joyful celebration menus built for multi-generational guests—balancing comforting classics with vibrant starters and mithai.',
+    '["All-Age Menu Balance", "Live Chaat & Snack Bars", "Festive Sweet Platters", "Flexible Spice Profiles"]'::jsonb,
     '/images/artisan-sweets.jpg',
     true,
     4
   ),
   (
-    'corporate-catering',
-    'Corporate Catering',
-    'Conferences • Launches • Executive Lunches',
-    'Punctual, impeccably presented corporate dining with clear vegetarian and non-vegetarian labeling for teams and VIP guests.',
-    '["On-Time Setup", "Clear Veg & Non-Veg Labeling", "Executive Buffet Layouts", "Fresh Beverage Service"]'::jsonb,
+    'corporate-events',
+    'Corporate Events',
+    '05 · Executive Hospitality',
+    'Punctual, impeccably presented corporate dining for conferences, launches, and leadership lunches with clear dietary labeling.',
+    '["On-Time Execution", "Clear Dietary Labels", "Refined Buffet Presentation", "Curated Refreshments"]'::jsonb,
     '/images/cat-2.jpg',
-    false,
+    true,
     5
-  ),
-  (
-    'private-events',
-    'Private Events',
-    'Housewarmings • Engagements • Pooja Feasts',
-    'Intimate home and boutique venue catering tailored around your family traditions, dietary preferences, and guest comfort.',
-    '["Pure Veg & Jain Options", "Home-Friendly Kitchen Setup", "Attentive Serving Staff", "Complete Post-Event Cleanup"]'::jsonb,
-    '/images/hero-feast.jpg',
-    false,
-    6
   ),
   (
     'outdoor-catering',
     'Outdoor Catering',
-    'Palace Lawns • Farmhouse Weddings • Courtyards',
-    'Full-scale outdoor kitchen logistics with glowing live counters, insulated chafing service, and seamless open-air execution.',
-    '["On-Site Live Kitchens", "Marigold & Brass Counter Styling", "High-Volume Guest Flow", "Weather-Ready Logistics"]'::jsonb,
+    '06 · Courtyards & Lawns',
+    'Full-scale open-air kitchen logistics featuring live counters, traditional brass accents, and smooth guest movement.',
+    '["On-Site Live Kitchens", "Marigold & Brass Styling", "High-Capacity Flow", "Seamless Outdoor Setup"]'::jsonb,
     '/images/live-counters.jpg',
     true,
-    7
+    6
   ),
   (
-    'special-occasions',
-    'Special Occasions',
-    'Festive Gatherings • Baby Showers • Cultural Galas',
-    'Seasonal festive menus and custom celebration spreads crafted fresh for life''s cherished traditions.',
-    '["Festive Sweet Platters", "Custom Regional Menus", "Live Beverage Bars", "Tailored Guest Counts"]'::jsonb,
-    '/images/buf-10.jpg',
-    false,
-    8
+    'special-celebrations',
+    'Special Celebrations',
+    '07 · Festive & Cultural',
+    'Custom celebratory spreads crafted for poojas, festive gatherings, and cultural occasions with genuine warmth.',
+    '["Traditional Festive Dishes", "Custom Regional Menus", "Dedicated Beverage Bars", "Tailored Guest Counts"]'::jsonb,
+    '/images/hero-feast.jpg',
+    true,
+    7
   )
 on conflict (slug) do nothing;
 
-insert into public.packages (name, tagline, description, inclusions, ideal_for, sort_order)
+insert into public.menu_items (name, description, category, dietary_type, image_url, is_featured, is_sample, sort_order)
 select * from (
   values
-    (
-      'Classic Celebration',
-      'Refined & Warm Hospitality',
-      'An elegant, well-balanced catering format crafted for intimate family gatherings, housewarmings, and executive lunches.',
-      '["Welcome beverage station", "Curated starter selection", "Signature main course spread", "Assorted Indian breads & aromatic rice", "Traditional Indian desserts", "Trained service staff & setup"]'::jsonb,
-      'Intimate gatherings, birthdays & private dinners',
-      1
-    ),
-    (
-      'Signature Royal',
-      'Our Most Requested Wedding Format',
-      'A rich multi-course culinary showcase pairing Rajasthani specialties with crowd-favorite live counters and warm VVIP service.',
-      '["Signature welcome drinks & mocktail bar", "Multiple live chaat & tandoor stations", "Rajasthani Special & multi-cuisine mains", "Separate Veg & Non-Veg kitchen prep options", "Artisan mithai & warm dessert counter", "Dedicated event captain & uniformed stewards"]'::jsonb,
-      'Weddings, receptions & milestone anniversaries',
-      2
-    ),
-    (
-      'Grand VVIP Darbar',
-      'Bespoke Palace-Scale Dining',
-      'Fully customised multi-day banquet curation designed around your guest list, regional rituals, and elevated culinary theatre.',
-      '["Bespoke menu planning consultation", "Extensive live culinary theatre counters", "Dedicated VVIP table & butler-style service", "Customised Rajasthani heritage thali or buffet", "Curated dessert lounge & masala chai bar", "End-to-end kitchen logistics & supervision"]'::jsonb,
-      'Destination weddings, grand receptions & VIP galas',
-      3
-    )
-) as v(name, tagline, description, inclusions, ideal_for, sort_order)
-where not exists (select 1 from public.packages);
-
-insert into public.menu_items (name, description, category, dietary_type, image_url, is_featured, sort_order)
-select * from (
-  values
-    ('Dal Baati Churma', 'Traditional baked wheat baatis served with five-lentil panchmel dal, ghee, and aromatic dry-fruit churma.', 'Rajasthani Special', 'Veg', '/images/real-biryani.jpg', true, 1),
-    ('Gatte Ki Sabzi', 'Gram-flour dumplings simmered in a tangy spiced yogurt gravy tempered with royal cumin and asafoetida.', 'Rajasthani Special', 'Veg', '/images/hero-feast.jpg', false, 2),
-    ('Ker Sangri', 'Heritage desert beans and berries slow-cooked with dry red chilies, amchur, and warm Rajasthani spices.', 'Rajasthani Special', 'Veg', '/images/real-biryani.jpg', false, 3),
-    ('Rajasthani Laal Maas', 'Slow-braised mutton cooked with fiery Mathania red chilies, garlic, and whole aromatic spices.', 'Non-Vegetarian', 'Non-Veg', '/images/event-buffet.jpg', true, 4),
-    ('Paneer Tikka Shashlik', 'Charcoal-grilled cottage cheese cubes marinated in hung curd, saffron, and Kashmiri spices.', 'Starters', 'Veg', '/images/gallery-people-1.jpg', true, 5),
-    ('Jodhpuri Mirchi Vada & Chaat Platter', 'Crisp spiced chili fritters paired with live street chaat, chutneys, and curd.', 'Starters', 'Veg', '/images/live-counters.jpg', false, 6),
-    ('Murgh Malai Kebab', 'Tender chicken morsels marinated with cream, cardamom, and cheese, finished in the clay tandoor.', 'Starters', 'Non-Veg', '/images/gallery-people-1.jpg', false, 7),
-    ('Paneer Lababdar', 'Cottage cheese simmered in a velvety tomato-cashew gravy finished with kasuri methi.', 'Vegetarian', 'Veg', '/images/event-buffet.jpg', true, 8),
-    ('Dal Makhani', 'Whole black lentils slow-simmered overnight with tomatoes, butter, and gentle cream.', 'Main Course', 'Veg', '/images/event-buffet.jpg', false, 9),
-    ('Saffron Chicken Dum Biryani', 'Aged basmati rice layered with spiced chicken, caramelized onions, mint, and saffron.', 'Main Course', 'Non-Veg', '/images/real-biryani.jpg', true, 10),
-    ('Vegetable Zafrani Pulao', 'Fragrant basmati rice cooked with seasonal vegetables, saffron strands, and roasted cashews.', 'Vegetarian', 'Veg', '/images/real-biryani.jpg', false, 11),
-    ('Gajar & Moong Dal Halwa', 'Slow-roasted winter delicacy prepared in pure ghee and garnished with pistachios and almonds.', 'Desserts', 'Veg', '/images/artisan-sweets.jpg', true, 12),
-    ('Warm Gulab Jamun', 'Golden khoya dumplings steeped in saffron-cardamom syrup, served warm.', 'Desserts', 'Veg', '/images/real-sweets.jpg', false, 13),
-    ('Kesar Badam Thandai & Mocktail Bar', 'Chilled saffron-almond milk alongside fresh seasonal fruit coolers and herbal infusions.', 'Beverages', 'Veg', '/images/live-counters.jpg', true, 14),
-    ('Royal Masala Chai & Filter Coffee', 'Freshly brewed spiced tea and aromatic coffee served hot throughout the celebration.', 'Beverages', 'Veg', '/images/anniversary-standard.jpg', false, 15)
-) as m(name, description, category, dietary_type, image_url, is_featured, sort_order)
+    ('Dal Baati Churma', 'Sample showcase dish: traditional baked wheat baatis paired with panchmel dal and dry-fruit churma.', 'Rajasthani Specialities', 'Veg', '/images/real-biryani.jpg', true, true, 1),
+    ('Gatte Ki Sabzi', 'Sample showcase dish: steamed gram-flour dumplings simmered in a spiced yogurt gravy.', 'Rajasthani Specialities', 'Veg', '/images/hero-feast.jpg', false, true, 2),
+    ('Ker Sangri', 'Sample showcase dish: heritage desert beans and berries cooked with traditional Rajasthani spices.', 'Rajasthani Specialities', 'Veg', '/images/real-biryani.jpg', false, true, 3),
+    ('Paneer Lababdar', 'Sample showcase dish: cottage cheese simmered in a rich tomato-cashew gravy with aromatic herbs.', 'Vegetarian', 'Veg', '/images/event-buffet.jpg', true, true, 4),
+    ('Vegetable Zafrani Pulao', 'Sample showcase dish: fragrant basmati rice cooked with saffron, seasonal vegetables, and roasted nuts.', 'Vegetarian', 'Veg', '/images/real-biryani.jpg', false, true, 5),
+    ('Rajasthani Laal Maas', 'Sample showcase dish: slow-braised mutton prepared with Mathania red chilies and whole spices.', 'Non-Vegetarian', 'Non-Veg', '/images/event-buffet.jpg', true, true, 6),
+    ('Saffron Chicken Dum Biryani', 'Sample showcase dish: aged basmati rice layered with spiced chicken, mint, and saffron.', 'Non-Vegetarian', 'Non-Veg', '/images/real-biryani.jpg', false, true, 7),
+    ('Paneer Tikka Shashlik', 'Sample showcase dish: charcoal-grilled cottage cheese skewers marinated in hung curd and spices.', 'Starters', 'Veg', '/images/gallery-people-1.jpg', true, true, 8),
+    ('Live Chaat & Mirchi Vada Counter', 'Sample showcase dish: crisp Jodhpuri mirchi vada and live chaat served fresh with chutneys.', 'Starters', 'Veg', '/images/live-counters.jpg', false, true, 9),
+    ('Murgh Malai Kebab', 'Sample showcase dish: tender tandoor-roasted chicken morsels marinated with cream and cardamom.', 'Starters', 'Non-Veg', '/images/gallery-people-1.jpg', false, true, 10),
+    ('Dal Makhani', 'Sample showcase dish: whole black lentils slow-simmered with butter, tomatoes, and cream.', 'Main Course', 'Veg', '/images/event-buffet.jpg', true, true, 11),
+    ('Assorted Tandoori Breads', 'Sample showcase dish: freshly baked butter naan, missi roti, and laccha paratha served hot.', 'Main Course', 'Veg', '/images/real-biryani.jpg', false, true, 12),
+    ('Moong Dal & Gajar Halwa', 'Sample showcase dish: slow-roasted festive halwa prepared in pure ghee with pistachios and almonds.', 'Desserts', 'Veg', '/images/artisan-sweets.jpg', true, true, 13),
+    ('Warm Gulab Jamun', 'Sample showcase dish: golden khoya dumplings steeped in saffron-cardamom syrup.', 'Desserts', 'Veg', '/images/real-sweets.jpg', false, true, 14),
+    ('Kesar Badam Thandai & Mocktails', 'Sample showcase dish: chilled saffron-almond milk served alongside refreshing seasonal coolers.', 'Beverages', 'Veg', '/images/live-counters.jpg', true, true, 15),
+    ('Royal Masala Chai & Coffee Bar', 'Sample showcase dish: freshly brewed spiced masala tea and aromatic coffee served throughout the event.', 'Beverages', 'Veg', '/images/anniversary-standard.jpg', false, true, 16)
+) as m(name, description, category, dietary_type, image_url, is_featured, is_sample, sort_order)
 where not exists (select 1 from public.menu_items);
 
 insert into public.gallery_images (title, caption, category, image_url, sort_order)
 select * from (
   values
-    ('Royal Courtyard Chaat & Mocktail Counter', 'Marigold-adorned live culinary station with hammered copper handis', 'Catering Arrangements', '/images/live-counters.jpg', 1),
-    ('Signature Wedding Buffet Spread', 'Brass-footed ceramic chafing dishes with aromatic curries, naan & accompaniments', 'Wedding Buffet', '/images/event-buffet.jpg', 2),
-    ('Copper Thali Presentation', 'Traditional Indian thali service with saffron rice, curries, raita and sweets', 'Food Gallery', '/images/real-biryani.jpg', 3),
-    ('Artisan Rajasthani Mithai Platter', 'Saffron halwa, barfi and silver-leaf gulab jamun plated on copper', 'Food Gallery', '/images/artisan-sweets.jpg', 4),
-    ('Grand Reception Dessert & Sweet Hall', 'Multi-tier celebration hall spread with kaju katli, laddu and hot gulab jamun', 'Wedding Buffet', '/images/anniversary-standard.jpg', 5),
-    ('Family Celebration Grazing Table', 'Intimate celebration spread with samosas, skewers, curries and fresh salads', 'Event Photography', '/images/family-celebration.jpg', 6),
-    ('Festive Brass-Lamp Feast', 'Traditional banana-leaf feast with brass diya, marigold garlands and kheer', 'Catering Arrangements', '/images/hero-feast.jpg', 7),
-    ('Evening Tandoor Skewers', 'Freshly prepared skewers at a glowing evening live counter', 'Event Photography', '/images/gallery-people-1.jpg', 8)
+    ('Royal Courtyard Chaat & Mocktail Counter', 'Live culinary station adorned with marigold garlands and copper vessels', 'Buffet Setups', '/images/live-counters.jpg', 1),
+    ('Luxury Wedding Buffet Spread', 'Brass-accented chafing dishes with aromatic curries, naan and accompaniments', 'Weddings', '/images/event-buffet.jpg', 2),
+    ('Traditional Copper Thali Presentation', 'Classic Indian thali service with saffron rice, curries, raita and sweets', 'Food Presentation', '/images/real-biryani.jpg', 3),
+    ('Artisan Rajasthani Mithai Platter', 'Saffron halwa, barfi and silver-leaf gulab jamun plated on hammered copper', 'Food Presentation', '/images/artisan-sweets.jpg', 4),
+    ('Grand Reception Dessert & Sweet Hall', 'Banquet hall spread featuring kaju katli, laddu and warm gulab jamun', 'Weddings', '/images/anniversary-standard.jpg', 5),
+    ('Intimate Family Celebration Table', 'Warm gathering spread with samosas, skewers, curries and fresh salads', 'Private Events', '/images/family-celebration.jpg', 6),
+    ('Festive Brass-Lamp Feast', 'Traditional celebratory spread with brass diya, marigold garlands and kheer', 'Food Presentation', '/images/hero-feast.jpg', 7),
+    ('Executive Corporate Dining Setup', 'Organized chafing service, chinaware and printed dining station', 'Corporate Events', '/images/cat-2.jpg', 8),
+    ('Candlelit Grazing & Salad Table', 'Curated evening buffet arrangement for private celebrations', 'Private Events', '/images/buf-10.jpg', 9),
+    ('Evening Tandoor Skewers', 'Freshly prepared skewers at a glowing evening live counter', 'Buffet Setups', '/images/gallery-people-1.jpg', 10)
 ) as g(title, caption, category, image_url, sort_order)
 where not exists (select 1 from public.gallery_images);

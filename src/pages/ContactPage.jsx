@@ -1,4 +1,4 @@
-import { Instagram, MapPin, MessageCircle, Phone, User } from 'lucide-react';
+import { Instagram, MapPin, MessageCircle, Phone } from 'lucide-react';
 import PageHead from '../components/PageHead';
 import BookingForm from '../components/BookingForm';
 import { useContent } from '../context/ContentContext';
@@ -13,55 +13,39 @@ export default function ContactPage() {
   return (
     <>
       <PageHead
-        title="Contact Us — Book Shree Rajasthan Caterers"
-        description="Contact Vaishnav Shubham at +91 87339 19893 or connect via WhatsApp and Instagram (@chef_shravankumar) for Shree Rajasthan Caterers."
+        title="Contact — Shree Rajasthan Caterers"
+        description="Reach Shree Rajasthan Caterers on +91 87339 19893, WhatsApp, or Instagram (@chef_shravankumar), or submit an event enquiry."
       />
 
-      <section className="royal-jaali-bg bg-forest-deep pt-32 pb-16 text-ivory">
+      <section className="jaali-hairline bg-forest pt-32 pb-16 text-ivory">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <span className="text-xs font-semibold uppercase tracking-[0.22em] text-gold-light">
-            Get in Touch
+          <span className="text-xs font-semibold uppercase tracking-[0.24em] text-gold-light">
+            06 — CONTACT
           </span>
           <h1 className="mt-3 font-serif text-4xl font-semibold sm:text-5xl">
-            Contact {businessInfo.business_name}
+            Let&apos;s Plan Something <span className="text-gold">Extraordinary.</span>
           </h1>
-          <p className="mt-4 max-w-2xl text-base text-ivory/80 sm:text-lg">
-            Reach out directly to {businessInfo.contact_person} by phone, WhatsApp, or submit your
-            event enquiry below.
+          <p className="mt-4 max-w-2xl text-base text-ivory/85 sm:text-lg">
+            Reach out by phone, WhatsApp, or submit your event details below.
           </p>
         </div>
       </section>
 
       <section className="bg-ivory py-20">
         <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
-          {/* Contact Details */}
           <div className="space-y-6 lg:col-span-5">
-            <div className="rounded-2xl border border-beige-deep bg-white p-7 shadow-sm">
+            <div className="rounded-sm border border-beige-deep bg-white p-7 shadow-sm">
               <h2 className="font-serif text-2xl font-semibold text-charcoal">
-                Business Information
+                {businessInfo.business_name}
               </h2>
-              <p className="mt-2 text-sm text-muted">
-                {businessInfo.tagline} • Serving delicious memories since{' '}
-                {businessInfo.established_year}.
+              <p className="mt-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-forest">
+                {businessInfo.tagline}
               </p>
+              <div className="my-4 h-px w-12 bg-gold" />
 
-              <div className="mt-6 space-y-5">
+              <div className="space-y-5">
                 <div className="flex items-start gap-3.5">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-forest/10 text-forest">
-                    <User size={18} />
-                  </div>
-                  <div>
-                    <div className="text-xs font-semibold uppercase tracking-[0.15em] text-muted">
-                      Contact Person
-                    </div>
-                    <div className="mt-0.5 font-medium text-charcoal">
-                      {businessInfo.contact_person}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3.5">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-forest/10 text-forest">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-beige text-forest">
                     <Phone size={18} />
                   </div>
                   <div>
@@ -78,31 +62,31 @@ export default function ContactPage() {
                 </div>
 
                 <div className="flex items-start gap-3.5">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-800">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-beige text-forest">
                     <MessageCircle size={18} />
                   </div>
                   <div>
                     <div className="text-xs font-semibold uppercase tracking-[0.15em] text-muted">
-                      WhatsApp Direct
+                      WhatsApp Enquiry
                     </div>
                     <a
                       href={buildGeneralWhatsAppUrl()}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="mt-0.5 inline-block font-medium text-emerald-800 hover:underline"
+                      className="mt-0.5 inline-block font-medium text-forest hover:underline"
                     >
-                      Chat on WhatsApp ({businessInfo.phone})
+                      Message on WhatsApp ({businessInfo.phone})
                     </a>
                   </div>
                 </div>
 
                 <div className="flex items-start gap-3.5">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amber-100 text-gold-dark">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-beige text-gold-dark">
                     <Instagram size={18} />
                   </div>
                   <div>
                     <div className="text-xs font-semibold uppercase tracking-[0.15em] text-muted">
-                      Instagram (Chef Shravan Kumar)
+                      Instagram
                     </div>
                     <a
                       href={businessInfo.instagram_url}
@@ -117,7 +101,7 @@ export default function ContactPage() {
 
                 {businessInfo.verified_address && (
                   <div className="flex items-start gap-3.5">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-forest/10 text-forest">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-beige text-forest">
                       <MapPin size={18} />
                     </div>
                     <div>
@@ -134,7 +118,7 @@ export default function ContactPage() {
             </div>
 
             {hasVerifiedMap && (
-              <div className="overflow-hidden rounded-2xl border border-beige-deep bg-white shadow-sm">
+              <div className="overflow-hidden rounded-sm border border-beige-deep bg-white shadow-sm">
                 <iframe
                   title="Shree Rajasthan Caterers Verified Location Map"
                   src={businessInfo.google_maps_embed_url}
@@ -146,7 +130,6 @@ export default function ContactPage() {
             )}
           </div>
 
-          {/* Contact / Enquiry Form */}
           <div className="lg:col-span-7">
             <BookingForm />
           </div>

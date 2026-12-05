@@ -12,6 +12,8 @@ import GalleryPage from './pages/GalleryPage';
 import PackagesPage from './pages/PackagesPage';
 import ContactPage from './pages/ContactPage';
 import BookPage from './pages/BookPage';
+import PrivacyPolicyPage from './pages/PrivacyPolicyPage';
+import TermsPage from './pages/TermsPage';
 
 const AdminLoginPage = lazy(() => import('./pages/admin/AdminLoginPage'));
 const AdminDashboardPage = lazy(() => import('./pages/admin/AdminDashboardPage'));
@@ -61,6 +63,8 @@ export default function App() {
             <Route path="/packages" element={<PackagesPage />} />
             <Route path="/contact" element={<ContactPage />} />
             <Route path="/book" element={<BookPage />} />
+            <Route path="/privacy" element={<PrivacyPolicyPage />} />
+            <Route path="/terms" element={<TermsPage />} />
           </Route>
 
           <Route
