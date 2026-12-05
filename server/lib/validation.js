@@ -17,6 +17,8 @@ const ALLOWED_GALLERY_CATEGORIES = [
   'Corporate Events',
 ];
 
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
 function cleanStr(val, maxLen = 500) {
   if (typeof val !== 'string') return '';
   return val.trim().replace(/\s+/g, ' ').slice(0, maxLen);
@@ -27,14 +29,41 @@ function cleanMultiline(val, maxLen = 2000) {
   return val.trim().slice(0, maxLen);
 }
 
+export function isValidUuid(id) {
+  return typeof id === 'string' && UUID_REGEX.test(id.trim());
+}
+
+export function isSafeImageUrl(url) {
+  if (!url) return false;
+  // Allow safe relative local image assets (no protocol-relative // or traversal)
+  if (/^\/images\/[a-zA-Z0-9._/-]+$/.test(url) && !url.includes('..')) {
+    return true;
+  }
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
 export function normalizePhone(phone) {
   const trimmed = cleanStr(phone, 30);
   const digits = trimmed.replace(/\D/g, '');
-  return { formatted: trimmed, digits };
+  let canonical = trimmed;
+  if (/^[6-9]\d{9}$/.test(digits)) {
+    canonical = `+91 ${digits.slice(0, 5)} ${digits.slice(5)}`;
+  } else if (/^0[6-9]\d{9}$/.test(digits)) {
+    const d = digits.slice(1);
+    canonical = `+91 ${d.slice(0, 5)} ${d.slice(5)}`;
+  } else if (/^91[6-9]\d{9}$/.test(digits)) {
+    const d = digits.slice(2);
+    canonical = `+91 ${d.slice(0, 5)} ${d.slice(5)}`;
+  }
+  return { formatted: trimmed, digits, canonical };
 }
 
 export function isValidIndianMobile(digits) {
-  // 10-digit Indian mobile (starts with 6-9), or with leading 0, or 91 country code
   if (/^[6-9]\d{9}$/.test(digits)) return true;
   if (/^0[6-9]\d{9}$/.test(digits)) return true;
   if (/^91[6-9]\d{9}$/.test(digits)) return true;
@@ -48,7 +77,7 @@ export function validateEnquiryPayload(body = {}) {
 
   const errors = {};
   const customerName = cleanStr(body.customerName, 120);
-  const { formatted: phone, digits: phoneDigits } = normalizePhone(body.phone);
+  const { digits: phoneDigits, canonical: canonicalPhone } = normalizePhone(body.phone);
   const email = cleanStr(body.email, 160);
   const eventType = cleanStr(body.eventType, 100);
   const eventDate = cleanStr(body.eventDate, 20);
@@ -112,7 +141,7 @@ export function validateEnquiryPayload(body = {}) {
     errors: null,
     data: {
       customer_name: customerName,
-      phone,
+      phone: canonicalPhone,
       email: email || null,
       event_type: eventType,
       event_date: eventDate,
@@ -128,7 +157,8 @@ export function validateEnquiryPayload(body = {}) {
 
 export function validateStatusUpdate(body = {}) {
   const status = cleanStr(body.status, 30);
-  const adminNotes = typeof body.adminNotes === 'string' ? cleanMultiline(body.adminNotes, 2000) : undefined;
+  const adminNotes =
+    typeof body.adminNotes === 'string' ? cleanMultiline(body.adminNotes, 2000) : undefined;
   if (status && !ALLOWED_ENQUIRY_STATUSES.includes(status)) {
     return { error: `Status must be one of: ${ALLOWED_ENQUIRY_STATUSES.join(', ')}` };
   }
@@ -148,7 +178,8 @@ export function validateMenuItem(body = {}) {
   const dietaryType = cleanStr(body.dietaryType || body.dietary_type || 'Veg', 20);
   const imageUrl = cleanStr(body.imageUrl || body.image_url || '', 500);
   const isFeatured = Boolean(body.isFeatured ?? body.is_featured);
-  const isSample = body.isSample !== undefined ? Boolean(body.isSample) : Boolean(body.is_sample);
+  const isSample =
+    body.isSample !== undefined ? Boolean(body.isSample) : Boolean(body.is_sample);
   const sortOrder = Number.isFinite(Number(body.sortOrder ?? body.sort_order))
     ? Number(body.sortOrder ?? body.sort_order)
     : 0;
@@ -161,6 +192,9 @@ export function validateMenuItem(body = {}) {
   }
   if (!['Veg', 'Non-Veg'].includes(dietaryType)) {
     return { error: 'Dietary type must be Veg or Non-Veg.' };
+  }
+  if (imageUrl && !isSafeImageUrl(imageUrl)) {
+    return { error: 'Image URL must be a local /images/... path or an https:// URL.' };
   }
 
   return {
@@ -188,6 +222,9 @@ export function validateGalleryItem(body = {}) {
 
   if (!title || !imageUrl) {
     return { error: 'Image title and URL are required.' };
+  }
+  if (!isSafeImageUrl(imageUrl)) {
+    return { error: 'Image URL must be a local /images/... path or an https:// URL.' };
   }
   if (!ALLOWED_GALLERY_CATEGORIES.includes(category)) {
     return { error: 'Invalid gallery category.' };
@@ -223,6 +260,9 @@ export function validateServiceItem(body = {}) {
 
   if (!title || !subtitle || !description) {
     return { error: 'Title, subtitle, and description are required.' };
+  }
+  if (!isSafeImageUrl(imageUrl)) {
+    return { error: 'Image URL must be a local /images/... path or an https:// URL.' };
   }
 
   return {
@@ -270,7 +310,10 @@ export function validatePackageItem(body = {}) {
 export function validateBusinessInfo(body = {}) {
   const contactPerson = cleanStr(body.contactPerson ?? body.contact_person ?? '', 120);
   const phone = cleanStr(body.phone || '+91 87339 19893', 30);
-  const whatsappNumber = cleanStr(body.whatsappNumber || body.whatsapp_number || '+918733919893', 30);
+  const whatsappNumber = cleanStr(
+    body.whatsappNumber || body.whatsapp_number || '+918733919893',
+    30
+  );
   const instagramUrl = cleanStr(
     body.instagramUrl || body.instagram_url || 'https://www.instagram.com/chef_shravankumar/',
     300
@@ -284,8 +327,17 @@ export function validateBusinessInfo(body = {}) {
   const aboutStory = cleanMultiline(body.aboutStory ?? body.about_story ?? '', 2000);
   const chefBio = cleanMultiline(body.chefBio ?? body.chef_bio ?? '', 1200);
 
-  if (googleMapsEmbedUrl && !/^https:\/\/(www\.)?google\.[a-z.]+\/maps\/embed/i.test(googleMapsEmbedUrl)) {
-    return { error: 'Google Maps Embed URL must be a valid https://www.google.com/maps/embed... URL.' };
+  if (instagramUrl && !/^https:\/\/(www\.)?instagram\.com\//i.test(instagramUrl)) {
+    return { error: 'Instagram URL must be a valid https://www.instagram.com/... URL.' };
+  }
+
+  if (
+    googleMapsEmbedUrl &&
+    !/^https:\/\/(www\.)?google\.[a-z.]+\/maps\/embed/i.test(googleMapsEmbedUrl)
+  ) {
+    return {
+      error: 'Google Maps Embed URL must be a valid https://www.google.com/maps/embed... URL.',
+    };
   }
 
   return {

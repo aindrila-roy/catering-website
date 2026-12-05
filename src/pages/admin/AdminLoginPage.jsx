@@ -58,6 +58,7 @@ export default function AdminLoginPage() {
       <PageHead
         title="Admin Sign In"
         description="Authorized administrator portal for Shree Rajasthan Caterers."
+        noindex
       />
 
       <div className="mx-auto w-full max-w-md">

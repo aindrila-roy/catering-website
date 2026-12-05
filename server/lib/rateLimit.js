@@ -1,7 +1,12 @@
 const buckets = new Map();
 
 /**
- * Lightweight sliding-window rate limiter keyed by client IP and route bucket.
+ * Per-instance sliding-window rate limiter keyed by client IP and route bucket.
+ *
+ * Limitation in serverless deployments: in-memory state is not shared across
+ * independent serverless function instances. To enforce global distributed rate
+ * limits across Vercel instances, configure Upstash Redis (UPSTASH_REDIS_REST_URL
+ * and UPSTASH_REDIS_REST_TOKEN) or Vercel WAF rate-limiting rules.
  */
 export function createRateLimiter({ windowMs = 60_000, maxRequests = 15, keyPrefix = 'api' } = {}) {
   return function rateLimitMiddleware(req, res, next) {

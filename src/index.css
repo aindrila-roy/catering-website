@@ -38,6 +38,11 @@
   .font-display {
     font-family: var(--font-serif);
   }
+
+  :focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 2px;
+  }
 }
 
 /* Subtle Rajasthani architectural arch / jaali border accent */

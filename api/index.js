@@ -11,6 +11,7 @@ import {
 } from '../server/lib/supabase.js';
 import { createRateLimiter } from '../server/lib/rateLimit.js';
 import {
+  isValidUuid,
   validateBusinessInfo,
   validateEnquiryPayload,
   validateGalleryItem,
@@ -30,14 +31,59 @@ import {
 const app = express();
 
 app.set('trust proxy', 1);
-app.use(cors());
+
+function isOriginAllowed(origin) {
+  if (!origin) return true; // Same-origin, curl, or server-to-server requests
+  const configured = (process.env.ALLOWED_ORIGINS || '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  if (configured.includes(origin)) return true;
+
+  if (process.env.SITE_URL && origin === process.env.SITE_URL.replace(/\/$/, '')) {
+    return true;
+  }
+
+  if (
+    process.env.VERCEL_PROJECT_PRODUCTION_URL &&
+    origin === `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+  ) {
+    return true;
+  }
+
+  if (process.env.VERCEL_URL && origin === `https://${process.env.VERCEL_URL}`) {
+    return true;
+  }
+
+  // Allow localhost / 127.0.0.1 in development and test runs
+  if (/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) {
+    return true;
+  }
+
+  return false;
+}
+
+app.use(
+  cors({
+    origin(origin, callback) {
+      if (isOriginAllowed(origin)) {
+        return callback(null, true);
+      }
+      return callback(new Error('Origin not allowed by CORS policy'));
+    },
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+  })
+);
+
 app.use(express.json({ limit: '1mb' }));
 
-// Basic security headers for API responses
 app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'DENY');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
   next();
 });
 
@@ -58,7 +104,7 @@ function generateEnquiryCode() {
   const y = now.getUTCFullYear();
   const m = String(now.getUTCMonth() + 1).padStart(2, '0');
   const d = String(now.getUTCDate()).padStart(2, '0');
-  const rand = crypto.randomBytes(2).toString('hex').toUpperCase();
+  const rand = crypto.randomBytes(3).toString('hex').toUpperCase();
   return `SRC-${y}${m}${d}-${rand}`;
 }
 
@@ -66,7 +112,31 @@ function getAllowedAdminEmails() {
   return (process.env.ADMIN_EMAILS || '')
     .split(',')
     .map((s) => s.trim().toLowerCase())
-    .filter(Boolean);
+    .filter((email) => email && !email.endsWith('.example'));
+}
+
+function resolveSiteBaseUrl(req) {
+  if (process.env.SITE_URL) {
+    return process.env.SITE_URL.replace(/\/$/, '');
+  }
+  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
+    return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`;
+  }
+  const forwardedHost = req.headers['x-forwarded-host'];
+  const host = (Array.isArray(forwardedHost) ? forwardedHost[0] : forwardedHost) || req.headers.host;
+  const protoHeader = req.headers['x-forwarded-proto'];
+  const proto =
+    (Array.isArray(protoHeader) ? protoHeader[0] : protoHeader) ||
+    (host && /^(localhost|127\.0\.0\.1)/.test(host) ? 'http' : 'https');
+
+  return host ? `${proto}://${host}` : '';
+}
+
+function validateIdParam(req, res, next) {
+  if (!isValidUuid(req.params.id)) {
+    return res.status(400).json({ error: 'Invalid record identifier format.' });
+  }
+  return next();
 }
 
 async function requireAdmin(req, res, next) {
@@ -101,7 +171,7 @@ async function requireAdmin(req, res, next) {
       .maybeSingle();
 
     const allowlist = getAllowedAdminEmails();
-    const isAllowlisted = user.email && allowlist.includes(user.email.toLowerCase());
+    const isAllowlisted = Boolean(user.email && allowlist.includes(user.email.toLowerCase()));
 
     if (adminErr) {
       console.error('Admin verification error:', adminErr);
@@ -110,7 +180,7 @@ async function requireAdmin(req, res, next) {
 
     if (!adminRow && !isAllowlisted) {
       return res.status(403).json({
-        error: 'Your account is authenticated but not authorized as an admin in admin_users.',
+        error: 'Your account is authenticated but not authorized as an admin.',
         code: 'NOT_ADMIN',
       });
     }
@@ -129,7 +199,50 @@ async function requireAdmin(req, res, next) {
   }
 }
 
-// Health check
+// Dynamic SEO files using real request/environment domain (no hardcoded fake domains)
+app.get('/robots.txt', (req, res) => {
+  const baseUrl = resolveSiteBaseUrl(req);
+  const lines = [
+    'User-agent: *',
+    'Allow: /',
+    'Disallow: /admin',
+    'Disallow: /api/',
+    '',
+    baseUrl ? `Sitemap: ${baseUrl}/sitemap.xml` : '# Set SITE_URL to emit absolute Sitemap URL',
+  ];
+  res.type('text/plain').send(`${lines.join('\n')}\n`);
+});
+
+app.get('/sitemap.xml', (req, res) => {
+  const baseUrl = resolveSiteBaseUrl(req);
+  const routes = [
+    { path: '/', changefreq: 'weekly', priority: '1.0' },
+    { path: '/about', changefreq: 'monthly', priority: '0.8' },
+    { path: '/services', changefreq: 'monthly', priority: '0.9' },
+    { path: '/menu', changefreq: 'weekly', priority: '0.9' },
+    { path: '/gallery', changefreq: 'monthly', priority: '0.8' },
+    { path: '/packages', changefreq: 'monthly', priority: '0.8' },
+    { path: '/contact', changefreq: 'monthly', priority: '0.8' },
+    { path: '/book', changefreq: 'monthly', priority: '0.8' },
+    { path: '/privacy', changefreq: 'yearly', priority: '0.3' },
+    { path: '/terms', changefreq: 'yearly', priority: '0.3' },
+  ];
+
+  const urlsXml = routes
+    .map(
+      (r) => `  <url>
+    <loc>${baseUrl}${r.path}</loc>
+    <changefreq>${r.changefreq}</changefreq>
+    <priority>${r.priority}</priority>
+  </url>`
+    )
+    .join('\n');
+
+  res
+    .type('application/xml')
+    .send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urlsXml}\n</urlset>\n`);
+});
+
 app.get('/api/health', (req, res) => {
   const env = getSupabaseEnv();
   res.json({
@@ -141,7 +254,6 @@ app.get('/api/health', (req, res) => {
   });
 });
 
-// Public catalog & business info (reads Supabase when configured, gracefully falls back to verified defaults for read-only display)
 app.get('/api/content', async (req, res) => {
   const client = getServiceSupabase() || getPublicSupabase();
   if (!client) {
@@ -202,7 +314,6 @@ app.get('/api/content', async (req, res) => {
   }
 });
 
-// Public booking / catering enquiry submission
 app.post('/api/enquiries', enquiryRateLimit, async (req, res) => {
   try {
     const validation = validateEnquiryPayload(req.body);
@@ -220,15 +331,14 @@ app.post('/api/enquiries', enquiryRateLimit, async (req, res) => {
     if (!db) {
       return res.status(503).json({
         error:
-          'Database is not configured yet. Your enquiry was NOT saved—please connect Supabase credentials or contact us directly on WhatsApp (+91 87339 19893).',
+          'Database is not configured yet. Your enquiry was NOT saved—please connect Supabase credentials or send your enquiry via WhatsApp (+91 87339 19893).',
         code: 'DATABASE_NOT_CONFIGURED',
       });
     }
 
     const payload = validation.data;
-
-    // Duplicate check when service-role client is available (prevents accidental double submission within 10 minutes)
     const serviceDb = getServiceSupabase();
+
     if (serviceDb) {
       const tenMinsAgo = new Date(Date.now() - 10 * 60 * 1000).toISOString();
       const { data: existing, error: dupErr } = await serviceDb
@@ -242,51 +352,57 @@ app.post('/api/enquiries', enquiryRateLimit, async (req, res) => {
 
       if (!dupErr && existing && existing.length > 0) {
         return res.status(409).json({
-          error: `An enquiry for this phone number, event type, and date was already recorded (Reference: ${existing[0].enquiry_code}).`,
+          error: `An enquiry for this mobile number, event type, and date was already recorded (Reference: ${existing[0].enquiry_code}).`,
           code: 'DUPLICATE_ENQUIRY',
           enquiryCode: existing[0].enquiry_code,
         });
       }
-    }
 
-    const enquiryCode = generateEnquiryCode();
-    const record = {
-      ...payload,
-      enquiry_code: enquiryCode,
-      status: 'new',
-    };
+      // Insert with retry in the rare case of enquiry_code unique-constraint collision (23505)
+      for (let attempt = 0; attempt < 3; attempt += 1) {
+        const enquiryCode = generateEnquiryCode();
+        const { data: inserted, error: insertErr } = await serviceDb
+          .from('enquiries')
+          .insert({ ...payload, enquiry_code: enquiryCode, status: 'new' })
+          .select('id, enquiry_code, created_at')
+          .single();
 
-    if (serviceDb) {
-      const { data: inserted, error: insertErr } = await serviceDb
-        .from('enquiries')
-        .insert(record)
-        .select('id, enquiry_code, created_at')
-        .single();
+        if (!insertErr && inserted) {
+          return res.status(201).json({
+            ok: true,
+            enquiryId: inserted.id,
+            enquiryCode: inserted.enquiry_code,
+            createdAt: inserted.created_at,
+          });
+        }
 
-      if (insertErr || !inserted) {
+        if (insertErr?.code === '23505') {
+          continue;
+        }
+
         console.error('Supabase insert error:', insertErr);
         return res.status(500).json({
           error:
-            'Could not save your enquiry to the database. Please try again or reach us directly via WhatsApp (+91 87339 19893).',
+            'Could not save your enquiry to the database. Please try again or reach us via WhatsApp (+91 87339 19893).',
           code: 'DB_INSERT_FAILED',
         });
       }
 
-      return res.status(201).json({
-        ok: true,
-        enquiryId: inserted.id,
-        enquiryCode: inserted.enquiry_code,
-        createdAt: inserted.created_at,
+      return res.status(500).json({
+        error: 'Could not generate a unique enquiry reference. Please try again.',
+        code: 'REFERENCE_COLLISION',
       });
     }
 
-    // Fallback when only anon key is configured on server (RLS allows public insert without select)
-    const { error: anonErr } = await db.from('enquiries').insert(record);
+    const enquiryCode = generateEnquiryCode();
+    const { error: anonErr } = await db
+      .from('enquiries')
+      .insert({ ...payload, enquiry_code: enquiryCode, status: 'new' });
     if (anonErr) {
       console.error('Supabase anon insert error:', anonErr);
       return res.status(500).json({
         error:
-          'Could not confirm database save. Please check Supabase configuration or contact us directly on WhatsApp (+91 87339 19893).',
+          'Could not confirm database save. Please check Supabase configuration or reach us via WhatsApp (+91 87339 19893).',
         code: 'DB_INSERT_FAILED',
       });
     }
@@ -318,7 +434,9 @@ app.get('/api/admin/overview', async (req, res) => {
   try {
     const { data, error } = await req.supabaseAdmin
       .from('enquiries')
-      .select('id, enquiry_code, customer_name, phone, event_type, event_date, guest_count, status, created_at')
+      .select(
+        'id, enquiry_code, customer_name, phone, event_type, event_date, guest_count, status, created_at'
+      )
       .order('created_at', { ascending: false });
 
     if (error) {
@@ -384,7 +502,7 @@ app.get('/api/admin/enquiries', async (req, res) => {
   }
 });
 
-app.patch('/api/admin/enquiries/:id', async (req, res) => {
+app.patch('/api/admin/enquiries/:id', validateIdParam, async (req, res) => {
   try {
     const { id } = req.params;
     const validated = validateStatusUpdate(req.body);
@@ -411,7 +529,7 @@ app.patch('/api/admin/enquiries/:id', async (req, res) => {
   }
 });
 
-app.delete('/api/admin/enquiries/:id', async (req, res) => {
+app.delete('/api/admin/enquiries/:id', validateIdParam, async (req, res) => {
   try {
     const { id } = req.params;
     const { error } = await req.supabaseAdmin.from('enquiries').delete().eq('id', id);
@@ -448,7 +566,7 @@ app.post('/api/admin/menu-items', async (req, res) => {
   return res.status(201).json({ item: data });
 });
 
-app.put('/api/admin/menu-items/:id', async (req, res) => {
+app.put('/api/admin/menu-items/:id', validateIdParam, async (req, res) => {
   const validated = validateMenuItem(req.body);
   if (validated.error) return res.status(400).json({ error: validated.error });
   const { data, error } = await req.supabaseAdmin
@@ -461,7 +579,7 @@ app.put('/api/admin/menu-items/:id', async (req, res) => {
   return res.json({ item: data });
 });
 
-app.delete('/api/admin/menu-items/:id', async (req, res) => {
+app.delete('/api/admin/menu-items/:id', validateIdParam, async (req, res) => {
   const { error } = await req.supabaseAdmin.from('menu_items').delete().eq('id', req.params.id);
   if (error) return res.status(500).json({ error: 'Failed to delete menu item.' });
   return res.json({ ok: true });
@@ -489,7 +607,7 @@ app.post('/api/admin/gallery', async (req, res) => {
   return res.status(201).json({ item: data });
 });
 
-app.put('/api/admin/gallery/:id', async (req, res) => {
+app.put('/api/admin/gallery/:id', validateIdParam, async (req, res) => {
   const validated = validateGalleryItem(req.body);
   if (validated.error) return res.status(400).json({ error: validated.error });
   const { data, error } = await req.supabaseAdmin
@@ -502,8 +620,11 @@ app.put('/api/admin/gallery/:id', async (req, res) => {
   return res.json({ item: data });
 });
 
-app.delete('/api/admin/gallery/:id', async (req, res) => {
-  const { error } = await req.supabaseAdmin.from('gallery_images').delete().eq('id', req.params.id);
+app.delete('/api/admin/gallery/:id', validateIdParam, async (req, res) => {
+  const { error } = await req.supabaseAdmin
+    .from('gallery_images')
+    .delete()
+    .eq('id', req.params.id);
   if (error) return res.status(500).json({ error: 'Failed to delete gallery image.' });
   return res.json({ ok: true });
 });
@@ -530,7 +651,7 @@ app.post('/api/admin/services', async (req, res) => {
   return res.status(201).json({ item: data });
 });
 
-app.put('/api/admin/services/:id', async (req, res) => {
+app.put('/api/admin/services/:id', validateIdParam, async (req, res) => {
   const validated = validateServiceItem(req.body);
   if (validated.error) return res.status(400).json({ error: validated.error });
   const { data, error } = await req.supabaseAdmin
@@ -543,7 +664,7 @@ app.put('/api/admin/services/:id', async (req, res) => {
   return res.json({ item: data });
 });
 
-app.delete('/api/admin/services/:id', async (req, res) => {
+app.delete('/api/admin/services/:id', validateIdParam, async (req, res) => {
   const { error } = await req.supabaseAdmin.from('services').delete().eq('id', req.params.id);
   if (error) return res.status(500).json({ error: 'Failed to delete service.' });
   return res.json({ ok: true });
@@ -571,7 +692,7 @@ app.post('/api/admin/packages', async (req, res) => {
   return res.status(201).json({ item: data });
 });
 
-app.put('/api/admin/packages/:id', async (req, res) => {
+app.put('/api/admin/packages/:id', validateIdParam, async (req, res) => {
   const validated = validatePackageItem(req.body);
   if (validated.error) return res.status(400).json({ error: validated.error });
   const { data, error } = await req.supabaseAdmin
@@ -584,7 +705,7 @@ app.put('/api/admin/packages/:id', async (req, res) => {
   return res.json({ item: data });
 });
 
-app.delete('/api/admin/packages/:id', async (req, res) => {
+app.delete('/api/admin/packages/:id', validateIdParam, async (req, res) => {
   const { error } = await req.supabaseAdmin.from('packages').delete().eq('id', req.params.id);
   if (error) return res.status(500).json({ error: 'Failed to delete package.' });
   return res.json({ ok: true });
@@ -611,6 +732,18 @@ app.put('/api/admin/business-info', async (req, res) => {
     .single();
   if (error) return res.status(500).json({ error: 'Failed to update business information.' });
   return res.json({ businessInfo: data });
+});
+
+// CORS / JSON parse error handler without leaking stack traces
+app.use((err, req, res, next) => {
+  if (err?.message === 'Origin not allowed by CORS policy') {
+    return res.status(403).json({ error: 'Origin not allowed.' });
+  }
+  if (err instanceof SyntaxError && 'body' in err) {
+    return res.status(400).json({ error: 'Invalid JSON request body.' });
+  }
+  console.error('Unhandled API error:', err);
+  return res.status(500).json({ error: 'Internal server error.' });
 });
 
 export default app;

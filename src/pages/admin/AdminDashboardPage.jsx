@@ -76,6 +76,7 @@ export default function AdminDashboardPage() {
     dietary_type: 'Veg',
     image_url: '/images/real-biryani.jpg',
     is_featured: false,
+    is_sample: false,
     sort_order: 0,
   });
 
@@ -274,6 +275,7 @@ export default function AdminDashboardPage() {
         dietary_type: 'Veg',
         image_url: '/images/real-biryani.jpg',
         is_featured: false,
+        is_sample: false,
         sort_order: 0,
       });
       await Promise.all([loadTabData('menu'), refreshContent()]);
@@ -465,7 +467,11 @@ export default function AdminDashboardPage() {
 
   return (
     <div className="min-h-screen bg-ivory text-charcoal">
-      <PageHead title="Admin Dashboard" description="Admin dashboard for Shree Rajasthan Caterers" />
+      <PageHead
+        title="Admin Dashboard"
+        description="Admin dashboard for Shree Rajasthan Caterers"
+        noindex
+      />
 
       {/* Top Bar */}
       <header className="border-b border-gold/25 bg-forest-deep text-ivory">
@@ -769,6 +775,14 @@ export default function AdminDashboardPage() {
                 onChange={(e) => setMenuForm({ ...menuForm, image_url: e.target.value })}
                 className="w-full rounded-lg border border-beige-deep px-3.5 py-2.5 text-sm"
               />
+              <label className="flex items-center gap-2 text-xs text-charcoal">
+                <input
+                  type="checkbox"
+                  checked={Boolean(menuForm.is_sample)}
+                  onChange={(e) => setMenuForm({ ...menuForm, is_sample: e.target.checked })}
+                />
+                <span>Mark as sample dish (uncheck for confirmed menu dish)</span>
+              </label>
               <div className="flex gap-2">
                 <button
                   type="submit"
@@ -789,6 +803,7 @@ export default function AdminDashboardPage() {
                         dietary_type: 'Veg',
                         image_url: '/images/real-biryani.jpg',
                         is_featured: false,
+                        is_sample: false,
                         sort_order: 0,
                       })
                     }

@@ -275,13 +275,17 @@ export default function BookingForm({ initialEventType = '', initialPackage = ''
             id="customerName"
             type="text"
             required
+            aria-invalid={Boolean(fieldErrors.customerName)}
+            aria-describedby={fieldErrors.customerName ? 'customerName-error' : undefined}
             placeholder="Your full name"
             value={form.customerName}
             onChange={(e) => updateField('customerName', e.target.value)}
             className="mt-2 w-full rounded-sm border border-beige-deep bg-ivory px-4 py-3 text-sm text-charcoal placeholder:text-muted/60 focus:border-gold focus:outline-none"
           />
           {fieldErrors.customerName && (
-            <p className="mt-1 text-xs text-amber-800">{fieldErrors.customerName}</p>
+            <p id="customerName-error" className="mt-1 text-xs text-amber-800">
+              {fieldErrors.customerName}
+            </p>
           )}
         </div>
 
@@ -293,13 +297,17 @@ export default function BookingForm({ initialEventType = '', initialPackage = ''
             id="phone"
             type="tel"
             required
+            aria-invalid={Boolean(fieldErrors.phone)}
+            aria-describedby={fieldErrors.phone ? 'phone-error' : undefined}
             placeholder="+91 98XXX XXXXX"
             value={form.phone}
             onChange={(e) => updateField('phone', e.target.value)}
             className="mt-2 w-full rounded-sm border border-beige-deep bg-ivory px-4 py-3 text-sm text-charcoal placeholder:text-muted/60 focus:border-gold focus:outline-none"
           />
           {fieldErrors.phone && (
-            <p className="mt-1 text-xs text-amber-800">{fieldErrors.phone}</p>
+            <p id="phone-error" className="mt-1 text-xs text-amber-800">
+              {fieldErrors.phone}
+            </p>
           )}
         </div>
 
@@ -329,12 +337,16 @@ export default function BookingForm({ initialEventType = '', initialPackage = ''
             id="eventDate"
             type="date"
             required
+            aria-invalid={Boolean(fieldErrors.eventDate)}
+            aria-describedby={fieldErrors.eventDate ? 'eventDate-error' : undefined}
             value={form.eventDate}
             onChange={(e) => updateField('eventDate', e.target.value)}
             className="mt-2 w-full rounded-sm border border-beige-deep bg-ivory px-4 py-3 text-sm text-charcoal focus:border-gold focus:outline-none"
           />
           {fieldErrors.eventDate && (
-            <p className="mt-1 text-xs text-amber-800">{fieldErrors.eventDate}</p>
+            <p id="eventDate-error" className="mt-1 text-xs text-amber-800">
+              {fieldErrors.eventDate}
+            </p>
           )}
         </div>
 
@@ -348,12 +360,16 @@ export default function BookingForm({ initialEventType = '', initialPackage = ''
             min="1"
             max="50000"
             required
+            aria-invalid={Boolean(fieldErrors.guestCount)}
+            aria-describedby={fieldErrors.guestCount ? 'guestCount-error' : undefined}
             value={form.guestCount}
             onChange={(e) => updateField('guestCount', e.target.value)}
             className="mt-2 w-full rounded-sm border border-beige-deep bg-ivory px-4 py-3 text-sm text-charcoal focus:border-gold focus:outline-none"
           />
           {fieldErrors.guestCount && (
-            <p className="mt-1 text-xs text-amber-800">{fieldErrors.guestCount}</p>
+            <p id="guestCount-error" className="mt-1 text-xs text-amber-800">
+              {fieldErrors.guestCount}
+            </p>
           )}
         </div>
 
@@ -365,13 +381,17 @@ export default function BookingForm({ initialEventType = '', initialPackage = ''
             id="eventLocation"
             type="text"
             required
+            aria-invalid={Boolean(fieldErrors.eventLocation)}
+            aria-describedby={fieldErrors.eventLocation ? 'eventLocation-error' : undefined}
             placeholder="City or venue"
             value={form.eventLocation}
             onChange={(e) => updateField('eventLocation', e.target.value)}
             className="mt-2 w-full rounded-sm border border-beige-deep bg-ivory px-4 py-3 text-sm text-charcoal placeholder:text-muted/60 focus:border-gold focus:outline-none"
           />
           {fieldErrors.eventLocation && (
-            <p className="mt-1 text-xs text-amber-800">{fieldErrors.eventLocation}</p>
+            <p id="eventLocation-error" className="mt-1 text-xs text-amber-800">
+              {fieldErrors.eventLocation}
+            </p>
           )}
         </div>
 
@@ -382,13 +402,17 @@ export default function BookingForm({ initialEventType = '', initialPackage = ''
           <input
             id="email"
             type="email"
+            aria-invalid={Boolean(fieldErrors.email)}
+            aria-describedby={fieldErrors.email ? 'email-error' : undefined}
             placeholder="you@example.com"
             value={form.email}
             onChange={(e) => updateField('email', e.target.value)}
             className="mt-2 w-full rounded-sm border border-beige-deep bg-ivory px-4 py-3 text-sm text-charcoal placeholder:text-muted/60 focus:border-gold focus:outline-none"
           />
           {fieldErrors.email && (
-            <p className="mt-1 text-xs text-amber-800">{fieldErrors.email}</p>
+            <p id="email-error" className="mt-1 text-xs text-amber-800">
+              {fieldErrors.email}
+            </p>
           )}
         </div>
 
